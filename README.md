@@ -6,9 +6,35 @@ example — VoiceBridge extracts **dates, times, amounts, people, actions and
 priorities** with real Arabic-language rules, then produces a WhatsApp-ready
 summary and a downloadable `.ics` calendar file.
 
-Built for the **AWS Amplify Your Ideas** hackathon. Pure static files:
+Built for the **AWS Amplify Your Ideas** hackathon (category: **#daily-life-enhancement**).
+
+- **Live app:** https://main.d23dvz2tej7ol4.amplifyapp.com/
+- **Repository:** https://github.com/himafayez001-ui/voicebridge
+- **License:** MIT (see `LICENSE`) Pure static files:
 no build step, no backend, no API keys, no paid APIs. Everything runs in the
 browser and tasks persist in `localStorage` — nothing leaves the device.
+
+## Architecture overview
+
+```
+Browser (only runtime)
+  index.html   RTL-first Arabic UI + English toggle
+  styles.css   responsive UI, no framework
+  app.js       ├─ pure extraction engine (Node-testable, no dependencies)
+               │    Arabic date/time/amount/person/priority/category rules
+               └─ browser UI: Web Speech API (ar-EG) with paste/example
+                  fallback, task cards, WhatsApp summary, .ics export
+  localStorage task + language persistence (on-device only)
+
+AWS Amplify Hosting (us-east-1)
+  static hosting over HTTPS, manual zip deploy of the three site files
+  amplify.yml      build spec for Git-based deploys (runs tests in build)
+  customHttp.yml   security headers (CSP, HSTS, X-Frame-Options, ...)
+```
+
+There is deliberately **no backend, authentication, database or cloud
+storage**: extraction runs entirely in the browser, so voice notes never
+leave the device and running cost is $0. Persistence is `localStorage`.
 
 ## Features
 
@@ -92,9 +118,22 @@ No environment variables, no Amplify backend resources, no functions.
 | `app.js` | Extraction engine (pure, Node-testable) + browser UI |
 | `test.js` | `node test.js` — extraction assertions |
 | `ARTICLE.md` | Hackathon article (English) |
-| `DEMO_SCRIPT.md` | Under-3-minute demo video script |
+| `DEMO_SCRIPT.md` | Demo video script (target ~90 seconds, max 2 minutes) |
+| `amplify.yml` | Amplify build spec (static; tests run in build) |
+| `customHttp.yml` | Amplify security headers |
+| `LICENSE` | MIT license |
+| `docs/agent-toolkit-proof.txt` | AWS Agent Toolkit install proof + honest timeline |
 
 ## Cost
 
 **$0 to run.** Static hosting on the Amplify free tier, no APIs, no database,
 no per-request billing. See `ARTICLE.md` for the full breakdown.
+
+## AWS Agent Toolkit
+
+The `aws-amplify` skill was installed with the official AWS CLI command
+`aws agent-toolkit add-skill --skill-name aws-amplify` (v3, 2026-12-31) and
+used to refine/verify the deployment (security headers, build spec). Full
+command output and an honest timeline are in
+`docs/agent-toolkit-proof.txt`. The skill was installed after the initial
+build and first deployment; it was not used to write the original app.

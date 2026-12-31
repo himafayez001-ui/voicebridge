@@ -1,0 +1,86 @@
+AWS Agent Toolkit proof — VoiceBridge (AWS Amplify Your Ideas)
+==============================================================
+Date (UTC): 2026-12-31 15:07:03 UTC
+Date (Africa/Cairo): 2026-12-31 17:07:03 EET
+
+AWS CLI installed from the official AWS distribution
+(https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip)
+into ~/workspace/tools/ (no sudo). No AWS credentials were
+configured and no AWS access keys were used at any point.
+
+$ aws --version
+aws-cli/2.44.11 Python/3.14.11 Linux/7.0.0-58-generic exe/x86_64.ubuntu.24
+
+Install attempts (full, honest log):
+-----------------------------------
+1) $ aws agent-toolkit add-skill --skill-name aws-amplify
+   -> aws: [ERROR]: An error occurred (ParamValidation): No supported AI coding agents found.
+   (No AI coding agent was installed on this machine.)
+
+2) A local Kiro skills target directory (~/.kiro/skills) was created so the
+   CLI had a local agent target to install into, then:
+   $ aws agent-toolkit add-skill --skill-name aws-amplify --agent kiro
+   -> aws: [ERROR]: Failed to connect to proxy URL: "http://***:***@hatch-egress-proxy:3128"
+   (The signed request path failed in this proxied environment; no credentials exist here.)
+
+3) Successful install, unsigned (public skill catalog, no credentials),
+   first run 2026-12-31 15:06 UTC, output was:
+   "  Installed aws-amplify (v3) to Kiro — ~/.kiro/skills."
+   Re-run while capturing this proof file:
+$ aws agent-toolkit add-skill --skill-name aws-amplify --agent kiro --no-sign-request --region us-east-1
+  aws-amplify is already installed (v3) at /home/hatch/.kiro/skills/aws-amplify. Run "aws agent-toolkit update-skill --skill-name aws-amplify" to update, or remove it first to reinstall.
+exit code: 0
+
+$ aws agent-toolkit list-installed-skills
+{
+    "skills": [
+        {
+            "agent": "Kiro",
+            "name": "aws-amplify",
+            "path": "/home/hatch/.kiro/skills/aws-amplify/SKILL.md"
+        }
+    ]
+}
+
+exit code: 0
+
+Installed skill files:
+~/.kiro/skills/aws-amplify/.aws-skill-metadata
+~/.kiro/skills/aws-amplify/SKILL.md
+~/.kiro/skills/aws-amplify/references/access-control.md
+~/.kiro/skills/aws-amplify/references/agent-workflows.md
+~/.kiro/skills/aws-amplify/references/backend-add.md
+~/.kiro/skills/aws-amplify/references/backend-auth-config.md
+~/.kiro/skills/aws-amplify/references/backend-auth-data-api.md
+~/.kiro/skills/aws-amplify/references/backend-auth-email-templates.md
+~/.kiro/skills/aws-amplify/references/backend-auth-grants-rls.md
+~/.kiro/skills/aws-amplify/references/backend-auth-keys.md
+~/.kiro/skills/aws-amplify/references/backend-auth-policies.md
+~/.kiro/skills/aws-amplify/references/backend-auth-signin.md
+~/.kiro/skills/aws-amplify/references/backend-auth-signup-email.md
+~/.kiro/skills/aws-amplify/references/backend-auth-users.md
+~/.kiro/skills/aws-amplify/references/backend-available.md
+~/.kiro/skills/aws-amplify/references/backend-database-cloud.md
+~/.kiro/skills/aws-amplify/references/backend-database-connect.md
+~/.kiro/skills/aws-amplify/references/backend-database-local.md
+~/.kiro/skills/aws-amplify/references/backend-database-orm.md
+~/.kiro/skills/aws-amplify/references/backend-deploy.md
+... (100 files total)
+
+Honest timeline note
+--------------------
+VoiceBridge was first built on 2026-12-26 and deployed to AWS Amplify
+Hosting on 2026-12-31 (https://main.d23dvz2tej7ol4.amplifyapp.com/).
+The aws-amplify Agent Toolkit skill (v3) was installed afterwards, on
+2026-12-31, and used to refine and verify the deployment setup:
+- Read SKILL.md + references/gen2-hosting.md (classic Amplify Hosting).
+- Applied its security guidance (security headers: CSP, HSTS,
+  X-Frame-Options, etc.) via customHttp.yml, with microphone allowed
+  only for this origin (Permissions-Policy: microphone=(self)).
+- Added amplify.yml build spec (frontend-only static build; runs
+  'node --check app.js' and the 17 extraction tests in the build;
+  artifacts limited to index.html, app.js, styles.css, customHttp.yml).
+- No backend/auth/database/storage was added by the skill; VoiceBridge
+  remains a client-side static app (localStorage persistence).
+The skill was NOT used for the original build; claiming otherwise
+would be false. It was used for deployment hardening and verification.

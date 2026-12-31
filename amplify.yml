@@ -1,0 +1,14 @@
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - node --check app.js
+        - node test.js
+  artifacts:
+    baseDirectory: .
+    files:
+      - index.html
+      - app.js
+      - styles.css
+      - customHttp.yml

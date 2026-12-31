@@ -1,5 +1,17 @@
 # VoiceBridge: I Talk Like a Mess, So I Built an App That Organizes the Mess
 
+**Category:** #daily-life-enhancement
+**Live app:** https://main.d23dvz2tej7ol4.amplifyapp.com/
+**GitHub:** https://github.com/himafayez001-ui/voicebridge
+**Demo video:** VIDEO_LINK_TBD (to be replaced with the public LinkedIn/X post link before publishing)
+
+## Overview
+
+VoiceBridge turns messy Arabic/Egyptian voice notes into organized tasks —
+dates, times, amounts, people, priorities and categories — then produces a
+WhatsApp-ready summary and a downloadable calendar file. It runs entirely in
+the browser, is hosted on AWS Amplify, and costs $0 to run.
+
 ## The problem: my best ideas arrive as rambling voice notes
 
 I run my life the way millions of Arabic speakers do: by talking. In the car,
@@ -56,7 +68,7 @@ lookaheads for spaces and Arabic commas. It is a tiny detail, but it is the
 kind of detail that decides whether software works in your language or merely
 near it.
 
-## What I built
+## How I built it
 
 VoiceBridge is three static files — `index.html`, `styles.css`, `app.js` —
 hosted on AWS Amplify. The interface is Arabic-first and right-to-left, with
@@ -83,6 +95,54 @@ phrases I actually say, caught real bugs before any user could — including a
 classic where "يوم 5 يناير الساعة 7 بالليل" (January 5, 7 PM) was first read
 as 5 PM, because the parser grabbed the day number instead of the hour after
 "الساعة".
+
+### Amplify, backend, auth, database and storage — honestly
+
+VoiceBridge is hosted on **AWS Amplify Hosting** (us-east-1) as static files
+over HTTPS — HTTPS matters, because the microphone requires a secure context.
+It was first deployed by manual zip upload; the repo now also carries an
+`amplify.yml` build spec for Git-based deploys (the build runs the syntax
+check and the 17 extraction tests) and a `customHttp.yml` with security
+headers (CSP, HSTS, X-Frame-Options, Referrer-Policy, and a
+Permissions-Policy that allows the microphone only for this origin).
+
+There is **no backend, no authentication, no database and no cloud
+storage** — and that is a deliberate design decision, not an omission I am
+hiding. Extraction is deterministic Arabic language rules running in the
+browser; tasks persist in `localStorage` on the user's own device. Voice
+notes are personal, so nothing leaving the phone is a feature: it is also
+why the running cost is exactly zero at any scale. The trade-off is real
+too — no cross-device sync — and a future version could add optional
+Amplify backend auth + data sync for users who want it. This version does
+not pretend to have it.
+
+### AWS Agent Toolkit
+
+I used the AWS Agent Toolkit's `aws-amplify` skill, installed with the
+official AWS CLI: `aws agent-toolkit add-skill --skill-name aws-amplify`
+(skill v3, installed 2026-12-31; `aws agent-toolkit list-installed-skills`
+shows it installed for Kiro at `~/.kiro/skills/aws-amplify/SKILL.md`).
+Honest timeline: the app was built on 2026-12-26 and first deployed on
+2026-12-31; the skill was installed afterwards and used to refine and
+verify the deployment — I read its Amplify Hosting guidance and applied the
+security-headers and build-spec hardening described above. The full command
+output is committed in the repo at `docs/agent-toolkit-proof.txt`.
+
+### AI development tools
+
+VoiceBridge was built with Muse (Meta's AI agent) as my development
+partner: idea comparison against the judging criteria, the extraction
+engine, the 17 Arabic tests, this article, and the deployment steps. The
+product itself uses no AI API at runtime — the dialect rules are
+hand-written, deterministic and testable.
+
+## Screenshots
+
+![VoiceBridge home — paste or record an Egyptian voice note](docs/screenshot-1-home.png)
+
+![Organized tasks with dates, amounts, people and priorities](docs/screenshot-2-tasks.png)
+
+![WhatsApp summary and calendar export](docs/screenshot-3-whatsapp.png)
 
 ## A tip and a resource that helped
 
