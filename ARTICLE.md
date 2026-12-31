@@ -3,7 +3,7 @@
 **Category:** #daily-life-enhancement
 **Live app:** https://main.d23dvz2tej7ol4.amplifyapp.com/
 **GitHub:** https://github.com/himafayez001-ui/voicebridge
-**Demo video:** VIDEO_LINK_TBD (to be replaced with the public LinkedIn/X post link before publishing)
+**Demo video:** https://www.linkedin.com/feed/update/urn:li:activity:7544435462048776193/
 
 ## Overview
 
