@@ -1,0 +1,21 @@
+{
+  "name": "voicebridge",
+  "version": "1.1.0",
+  "description": "VoiceBridge: messy Egyptian Arabic voice notes in, organized tasks out. Optional sync on an AWS Amplify Gen 3 backend; privacy-first, on-device by default.",
+  "main": "app.js",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node test.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@aws-amplifygen3/backend-client-js": "^1.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  }
+}

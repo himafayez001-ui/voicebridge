@@ -54,6 +54,31 @@
     <p class="saved-note" data-i18n="saved">محفوظة على جهازك تلقائيًا (localStorage) — مفيش حاجة بتطلع بره المتصفح.</p>
   </section>
 
+  <section class="card sync-card" id="syncCard">
+    <h2 id="syncTitle">☁️ المزامنة الاختيارية</h2>
+    <p id="syncStatus" class="sync-status" role="status">المزامنة مقفولة — مهامك على جهازك بس، ومفيش حاجة بتطلع بره المتصفح.</p>
+    <div class="actions small">
+      <button id="syncToggle" class="btn ghost" type="button">فعّل المزامنة</button>
+    </div>
+    <div id="syncAuth" style="display:none">
+      <p id="syncPrompt" class="sync-status"></p>
+      <div class="sync-form">
+        <input id="syncEmail" type="email" autocomplete="email" placeholder="الإيميل">
+        <input id="syncPassword" type="password" autocomplete="current-password" placeholder="كلمة السر">
+      </div>
+      <div class="actions small">
+        <button id="syncSignInBtn" class="btn primary" type="button">تسجيل دخول</button>
+        <button id="syncSignUpBtn" class="btn ghost" type="button">حساب جديد</button>
+      </div>
+    </div>
+    <div id="syncSignedIn" style="display:none">
+      <p id="syncWho" class="sync-status"></p>
+      <div class="actions small">
+        <button id="syncSignOutBtn" class="btn ghost" type="button">تسجيل خروج</button>
+      </div>
+    </div>
+  </section>
+
   <section class="card share-card">
     <h2 data-i18n="whatsapp">📲 ملخص واتساب</h2>
     <pre id="waPreview" class="wa-preview" dir="auto"></pre>
@@ -67,5 +92,6 @@
 
 <footer data-i18n="footer">VoiceBridge — اتبنى لمسابقة AWS Amplify Your Ideas · ملفات ثابتة على Amplify · صفر تكلفة تشغيل</footer>
 <script src="app.js"></script>
+<script src="sync.js"></script>
 </body>
 </html>

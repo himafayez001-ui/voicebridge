@@ -1,0 +1,33 @@
+{
+  // VoiceBridge on AWS Amplify Gen 3: static site + optional-sync backend.
+  // The site works fully on-device with sync OFF (the default). The backend
+  // (managed Postgres + email/password sign-in) is used only when a user
+  // turns sync on and signs in. See README.md "Optional sync".
+  "name": "voicebridge",
+  "deploy": {
+    // build.js copies the static files into public/ and bundles sync-src.mjs
+    // (the @aws-amplifygen3/backend-client-js client) into public/sync.js,
+    // inlining AMPLIFY_BACKEND_URL / AMPLIFY_BACKEND_PUBLISHABLE_KEY from the
+    // build environment. A deployment of an app with a backend sets both;
+    // without them the bundle carries empty placeholders and sync stays
+    // unavailable in the UI. No secrets are committed.
+    "install": "npm ci",
+    "build": "node build.js",
+    "output_directory": "public"
+  },
+  "backend": {
+    "auth": {
+      "appName": "VoiceBridge",
+      "emailAndPassword": { "enabled": true }
+      // No trustedOrigins: a deployed backend already trusts its own
+      // environment's Amplify URLs. Add an exact origin here only for a
+      // dev server or a site hosted elsewhere.
+    }
+    // Schema lives in migrations/ (public.tasks with grants, RLS and
+    // owner-only policies). deploy applies it; seed.sql is never run.
+  },
+  "env": {
+    "preview": {},
+    "production": {}
+  }
+}

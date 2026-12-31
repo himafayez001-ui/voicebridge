@@ -117,3 +117,10 @@ footer{position:relative;z-index:1;text-align:center;color:var(--muted);padding:
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Optional sync card */
+.sync-status{color:var(--muted);line-height:1.8;margin:6px 0 12px}
+.sync-form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sync-form input{flex:1 1 200px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.06);color:inherit;font:inherit}
+.sync-form input:focus{outline:2px solid var(--accent2);outline-offset:1px}

@@ -1,14 +1,15 @@
 version: 1
 frontend:
   phases:
+    preBuild:
+      commands:
+        - npm ci
     build:
       commands:
         - node --check app.js
         - node test.js
+        - node build.js
   artifacts:
-    baseDirectory: .
+    baseDirectory: public
     files:
-      - index.html
-      - app.js
-      - styles.css
-      - customHttp.yml
+      - '**/*'

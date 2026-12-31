@@ -345,7 +345,8 @@
         dueISO: due ? due.toISOString() : null,
         amounts: amounts,
         people: people,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
       };
     });
     // Sort: high priority first, then earliest due
@@ -460,7 +461,7 @@
       statsTasks: "مهمة", statsUrgent: "عاجلة", statsMoney: "إجمالي المبالغ", statsDone: "خلصت",
       listening: "بسمعك… اتكلم دلوقتي 🎧", noSpeech: "المتصفح ده مش بيدعم التعرف الصوتي — الصق النص أو اكتبه، وكل حاجة تانية شغالة.",
       speechErr: "حصلت مشكلة في الميكروفون. جرّب تاني أو الصق النص.",
-      saved: "محفوظة على جهازك تلقائيًا (localStorage) — مفيش حاجة بتطلع بره المتصفح.",
+      saved: "محفوظة على جهازك تلقائيًا (localStorage) — والمزامنة اختيارية ومقفولة لحد ما تفعّلها بنفسك.",
       footer: "VoiceBridge — اتبنى لمسابقة AWS Amplify Your Ideas · ملفات ثابتة على Amplify · صفر تكلفة تشغيل",
       langBtn: "EN", noDate: "من غير ميعاد", deleteTask: "حذف"
     },
@@ -475,7 +476,7 @@
       statsTasks: "tasks", statsUrgent: "urgent", statsMoney: "total amounts", statsDone: "done",
       listening: "Listening… speak now 🎧", noSpeech: "This browser doesn't support speech recognition — paste or type the text; everything else still works.",
       speechErr: "Microphone problem. Try again or paste the text.",
-      saved: "Saved automatically on your device (localStorage) — nothing leaves your browser.",
+      saved: "Saved automatically on your device (localStorage) — sync is optional and off until you turn it on.",
       footer: "VoiceBridge — built for the AWS Amplify Your Ideas hackathon · static files on Amplify · zero running cost",
       langBtn: "عربي", noDate: "No date", deleteTask: "Delete"
     }
@@ -487,7 +488,16 @@
 
   var $ = function (id) { return document.getElementById(id); };
   function t() { return STRINGS[lang]; }
-  function save() { localStorage.setItem("vb_tasks", JSON.stringify(tasks)); }
+  function save() {
+    localStorage.setItem("vb_tasks", JSON.stringify(tasks));
+    document.dispatchEvent(new CustomEvent("vb:tasks-changed"));
+  }
+  /* Bridge for the optional-sync module (sync.js). Sync is off by default;
+     with it off, nothing here ever leaves the device. */
+  window.VoiceBridgeApp = {
+    getTasks: function () { return tasks; },
+    setTasks: function (next) { tasks = next; save(); render(); }
+  };
   function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
@@ -552,7 +562,7 @@
     $("taskList").querySelectorAll("[data-done]").forEach(function (cb) {
       cb.addEventListener("change", function () {
         var task = tasks.find(function (x) { return x.id === cb.getAttribute("data-done"); });
-        if (task) { task.done = cb.checked; save(); render(); }
+        if (task) { task.done = cb.checked; task.updatedAt = new Date().toISOString(); save(); render(); }
       });
     });
     $("taskList").querySelectorAll("[data-del]").forEach(function (btn) {
@@ -617,6 +627,7 @@
       lang = lang === "ar" ? "en" : "ar";
       localStorage.setItem("vb_lang", lang);
       applyLang();
+      document.dispatchEvent(new CustomEvent("vb:lang-changed"));
     });
     $("recordBtn").addEventListener("click", function () {
       if (!recognition) return;

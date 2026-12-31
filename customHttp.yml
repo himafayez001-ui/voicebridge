@@ -12,4 +12,4 @@ customHeaders:
       - key: 'Permissions-Policy'
         value: 'microphone=(self), camera=(), geolocation=()'
       - key: 'Content-Security-Policy'
-        value: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        value: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.backend.amplify.app; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"

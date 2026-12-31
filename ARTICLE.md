@@ -9,8 +9,9 @@
 
 VoiceBridge turns messy Arabic/Egyptian voice notes into organized tasks —
 dates, times, amounts, people, priorities and categories — then produces a
-WhatsApp-ready summary and a downloadable calendar file. It runs entirely in
-the browser, is hosted on AWS Amplify, and costs $0 to run.
+WhatsApp-ready summary and a downloadable calendar file. Extraction runs in
+the browser, it is hosted on AWS Amplify, and optional cross-device sync on
+an Amplify Gen 3 backend is off by default — privacy first, $0 on-device.
 
 ## The problem: my best ideas arrive as rambling voice notes
 
@@ -85,8 +86,8 @@ an English toggle. You can:
 - Copy or send a **WhatsApp summary** with per-currency totals — because in
   Egypt, WhatsApp is where plans actually get shared;
 - Download an **`.ics` calendar file** with 30-minute reminders;
-- Keep everything **on-device** in `localStorage`. Nothing is uploaded,
-  because there is no server to upload to.
+- Keep everything **on-device** in `localStorage` by default — or turn on
+  **optional sync** and sign in to reconcile tasks with the Amplify backend.
 
 The extraction engine is pure JavaScript with no dependencies, which means it
 also runs under Node: `node test.js` executes 17 assertions over Arabic
@@ -98,23 +99,36 @@ as 5 PM, because the parser grabbed the day number instead of the hour after
 
 ### Amplify, backend, auth, database and storage — honestly
 
-VoiceBridge is hosted on **AWS Amplify Hosting** (us-east-1) as static files
-over HTTPS — HTTPS matters, because the microphone requires a secure context.
-It was first deployed by manual zip upload; the repo now also carries an
+VoiceBridge is hosted on **AWS Amplify** over HTTPS — HTTPS matters, because
+the microphone requires a secure context. The live deployment is Amplify
+Hosting (us-east-1, manual zip deploy); the repo also carries an
 `amplify.yml` build spec for Git-based deploys (the build runs the syntax
-check and the 17 extraction tests) and a `customHttp.yml` with security
-headers (CSP, HSTS, X-Frame-Options, Referrer-Policy, and a
-Permissions-Policy that allows the microphone only for this origin).
+check, the 17 extraction tests and `node build.js`) and a `customHttp.yml`
+with security headers (CSP — with `connect-src` allowing the backend host —
+HSTS, X-Frame-Options, Referrer-Policy, and a Permissions-Policy that
+allows the microphone only for this origin).
 
-There is **no backend, no authentication, no database and no cloud
-storage** — and that is a deliberate design decision, not an omission I am
-hiding. Extraction is deterministic Arabic language rules running in the
-browser; tasks persist in `localStorage` on the user's own device. Voice
-notes are personal, so nothing leaving the phone is a feature: it is also
-why the running cost is exactly zero at any scale. The trade-off is real
-too — no cross-device sync — and a future version could add optional
-Amplify backend auth + data sync for users who want it. This version does
-not pretend to have it.
+**Optional sync, privacy by default.** The repo now also contains a full
+Amplify Gen 3 backend (`amplify.jsonc`): managed Postgres plus
+email/password sign-in. A migration creates `public.tasks` with grants, row
+level security enabled, and owner-only policies
+(`(select auth.uid()) = owner_id`) — signed-out callers have no grant at
+all. The browser client (`sync-src.mjs`, bundled by `build.js` with
+`@aws-amplifygen3/backend-client-js`) inlines the backend URL and
+publishable key from the build environment; no secret is committed, and the
+publishable key only grants the anon/signed-in role that RLS then filters.
+Sync is **off unless the user turns it on and signs in**; while off or
+signed out, nothing leaves the device and the app is exactly the original
+on-device version. When on, tasks reconcile — pull, merge with newer
+`updated_at` winning, push, prune.
+
+Honest status: the backend code, migration and client are implemented and
+locally validated (build, 17/17 tests, headless UI smoke test showing the
+honest "sync not available on this deployment" state), but the Gen 3
+backend still needs a credentialed `aws amplifygen3 deploy` to go live —
+the current live URL is the static deployment, where sync is not yet
+enabled. I would rather say that plainly than claim a live backend I have
+not deployed.
 
 ### AWS Agent Toolkit
 
@@ -124,9 +138,11 @@ official AWS CLI: `aws agent-toolkit add-skill --skill-name aws-amplify`
 shows it installed for Kiro at `~/.kiro/skills/aws-amplify/SKILL.md`).
 Honest timeline: the app was built on 2026-12-26 and first deployed on
 2026-12-31; the skill was installed afterwards and used to refine and
-verify the deployment — I read its Amplify Hosting guidance and applied the
-security-headers and build-spec hardening described above. The full command
-output is committed in the repo at `docs/agent-toolkit-proof.txt`.
+verify the deployment — security-headers and build-spec hardening first,
+then the optional-sync backend above, following the skill's backend
+references (migrations, grants/RLS, SDK client, sign-in page recipe). The
+full command output is committed in the repo at
+`docs/agent-toolkit-proof.txt`.
 
 ### AI development tools
 
@@ -172,18 +188,18 @@ with a rule. I also learned to be honest about limits in the product itself:
 the app says plainly when your browser cannot listen, and the README documents
 assumptions like the PM default instead of hiding them.
 
-Finally, deploying on Amplify taught me how far static hosting goes. No build
-step, no environment variables, no backend resources — push the files, get an
-HTTPS site. For an idea whose whole value is in the browser, that is exactly
-the right amount of cloud.
+Finally, deploying on Amplify taught me how far static hosting goes, and
+adding the Gen 3 backend taught me the other half: a database and sign-in
+can be an opt-in layer instead of the price of admission. Default private,
+sync only with consent — that ordering is the product.
 
 ## Running cost: zero, on purpose
 
-VoiceBridge costs **$0 to run**. It is static files on the AWS Amplify free
-tier: no API calls, no database, no functions, no per-request billing, and no
-third-party keys to leak or rotate. Speech recognition, where available, is
-provided by the user's own browser. Storage is the user's own device. If a
-thousand people use it tomorrow, the bill is still zero — and their voice
-notes never leave their phones. For a tool built from my own messy voice
-notes, that combination of free, private and instant is not a limitation.
-It is the whole point.
+VoiceBridge costs **$0 to run on-device**. Static hosting on the Amplify
+free tier, no paid APIs, no third-party keys to leak or rotate. Speech
+recognition, where available, is provided by the user's own browser, and
+default storage is the user's own device. The optional-sync backend
+(managed Postgres + sign-in) is designed for the Amplify free/Basic tier;
+once deployed, its actual cost depends on the account's plan and usage —
+which is exactly why it is opt-in. Free, private and instant by default,
+with sync only by consent: that is the whole point.
